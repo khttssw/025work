@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>RM CY025 ตารางงาน</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&display=swap">
+</head>
+<body>
+<div class="top"><h1>RM CY025 · งานที่ต้องทำ</h1>
+<div class="prog"><i id="pg" style="width:0"></i></div><div class="sub" id="stat"></div>
+<div class="row"><button class="chip" id="tb-t" aria-pressed="true">งาน</button><button class="chip" id="tb-p" aria-pressed="false">เปรียบเทียบ paper</button></div>
+<div class="row" id="flt"><span class="lab">คนทำ</span><button class="chip" data-fo="" aria-pressed="true">ทุกคน</button><button class="chip" data-fo="ขัตติยาภรณ์" aria-pressed="false">ขัตติยาภรณ์</button><button class="chip" data-fo="พิจิตตรา" aria-pressed="false">พิจิตตรา</button>
+</div>
+<div class="sub" id="hint">ลากการ์ดไปคอลัมน์อื่น (หรือกดปุ่มลูกศรบนการ์ด) · แตะชื่องานเพื่อเปิดรายละเอียด (ลิงก์ไฟล์, คนตรวจ) · แตะชื่อคนทำเพื่อสลับ</div></div>
+<div class="msg" id="msg"></div>
+<main id="main"></main>
+<script src="seed.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
