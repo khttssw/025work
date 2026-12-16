@@ -75,7 +75,7 @@ function card(id,v){const st=Math.max(0,ST.indexOf(v.status)),c=el("div","card "
   const t=el("div","ttl",v.title||"(ไม่มีชื่อ)");t.onclick=()=>openTask(id);c.appendChild(t);
   const m=el("div","meta");
   if(st===3){m.appendChild(el("span",null,"✓ เสร็จแล้ว"))}else{const r=cdText(v);m.appendChild(el("span","due d-"+lvl(v),r.t))}
-  m.appendChild(ownerPill(id,v));
+  if(v.note)m.appendChild(el("span",null,"📝"));m.appendChild(ownerPill(id,v));
   const mv=el("button","mv",st<3?"→ "+ST[st+1]:"↺");mv.title=st<3?"ย้ายไปคอลัมน์ถัดไป":"เริ่มใหม่";mv.onclick=()=>setStatus(id,v,ST[(st+1)%4]);
   m.appendChild(mv);c.appendChild(m);return c}
 function renderCd(){const box=$("cd");box.textContent="";
@@ -144,7 +144,7 @@ function modal(title,defs,col,id,v,extra){const md=$("md"),box=md.firstElementCh
   del.onclick=()=>{if(del.dataset.s){db.doc(col+"/"+id).delete().then(()=>md.classList.add("hide")).catch(()=>msg("ลบไม่สำเร็จ"))}else{del.dataset.s=1;del.textContent="แตะอีกครั้งเพื่อยืนยันการลบ";setTimeout(()=>{delete del.dataset.s;del.textContent="ลบรายการนี้"},3000)}};
   ok.onclick=()=>md.classList.add("hide");r.append(del,ok);box.appendChild(r);md.classList.remove("hide")}
 function openTask(id,vv){const v=vv||T.get(id);if(!v)return;
-  modal("รายละเอียดงาน",[{f:"title",l:"ชื่องาน",t:"area"},{f:"status",l:"สถานะ",t:"select",o:ST},{f:"owner",l:"คนทำ",t:"select",o:OW},{f:"due",l:"กำหนดส่ง",t:"date"},{f:"link",l:"ลิงก์ไฟล์ (แปะตอนส่งงาน)",t:"text"},{f:"reviewer",l:"คนตรวจ",t:"select",o:OW},{f:"reviewed",l:"ตรวจแล้ว",t:"check"},{f:"group",l:"หมวด",t:"text"}],"tasks",id,v,
+  modal("รายละเอียดงาน",[{f:"title",l:"ชื่องาน",t:"area"},{f:"status",l:"สถานะ",t:"select",o:ST},{f:"owner",l:"คนทำ",t:"select",o:OW},{f:"due",l:"กำหนดส่ง",t:"date"},{f:"link",l:"ลิงก์ไฟล์ (แปะตอนส่งงาน)",t:"text"},{f:"reviewer",l:"คนตรวจ",t:"select",o:OW},{f:"reviewed",l:"ตรวจแล้ว",t:"check"},{f:"note",l:"โน้ต / คอมเมนต์ถึงเพื่อน",t:"area"},{f:"group",l:"หมวด",t:"text"}],"tasks",id,v,
     (f,x)=>{if(x.link&&/^https:\/\//.test(x.link)){const a=el("a",null,"เปิดลิงก์ไฟล์");a.href=x.link;a.target="_blank";a.rel="noopener";f.appendChild(a)}})}
 function openPaper(id,vv){const v=vv||P.get(id);if(!v)return;
   modal("รายละเอียด paper",[{f:"title",l:"ชื่อ",t:"area"},{f:"ref",l:"รหัส/ปี",t:"text"},{f:"lang",l:"ภาษา",t:"area"},{f:"dataset",l:"dataset",t:"area"},{f:"method",l:"วิธี",t:"area"},{f:"result",l:"ผล/ตัวชี้วัด",t:"area"},{f:"limit",l:"ข้อจำกัด",t:"area"},{f:"read",l:"การอ่าน",t:"select",o:RD}],"papers",id,v)}
@@ -154,6 +154,9 @@ function newTask(){if(!db)return;const id="t"+Date.now().toString(36),v={title:"
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b){view=b.dataset.v;render()}};
 $("flt").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.fw)fw=b.dataset.fw;if(b.dataset.fd)fd=b.dataset.fd;render()};
 $("addbtn").onclick=()=>{if(view==="p")return;newTask()};
+$("exp").onclick=()=>{const o={exportedAt:new Date().toISOString(),tasks:Object.fromEntries(T),papers:Object.fromEntries(P)};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:"application/json"}));
+  a.download="rm-cy025-backup-"+iso(today())+".json";document.body.appendChild(a);a.click();a.remove()};
 $("who").onclick=()=>{askWho=true;render()};
 $("ov").onclick=e=>{const b=e.target.closest("button[data-me]");if(b){setMe(b.dataset.me);askWho=false;render()}};
 $("md").onclick=e=>{if(e.target===$("md"))$("md").classList.add("hide")};
