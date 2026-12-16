@@ -8,14 +8,20 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&display=swap">
 </head>
 <body>
-<div class="top"><h1>RM CY025 · งานที่ต้องทำ</h1>
-<div class="prog"><i id="pg" style="width:0"></i></div><div class="sub" id="stat"></div>
-<div class="row"><button class="chip" id="tb-t" aria-pressed="true">งาน</button><button class="chip" id="tb-p" aria-pressed="false">เปรียบเทียบ paper</button></div>
-<div class="row" id="flt"><span class="lab">คนทำ</span><button class="chip" data-fo="" aria-pressed="true">ทุกคน</button><button class="chip" data-fo="ขัตติยาภรณ์" aria-pressed="false">ขัตติยาภรณ์</button><button class="chip" data-fo="พิจิตตรา" aria-pressed="false">พิจิตตรา</button>
-</div>
-<div class="sub" id="hint">ลากการ์ดไปคอลัมน์อื่น (หรือกดปุ่มลูกศรบนการ์ด) · แตะชื่องานเพื่อเปิดรายละเอียด (ลิงก์ไฟล์, คนตรวจ) · แตะชื่อคนทำเพื่อสลับ</div></div>
+<div id="app">
+<header>
+<div class="hrow"><h1>RM CY025</h1><span class="lab hide" id="mode">โหมดเครื่องนี้ (ไม่ซิงค์กับเพื่อน)</span><button class="chip" id="who"></button><button class="chip" id="addbtn">+ งาน</button></div>
+<div class="cd" id="cd"></div>
+<div class="hrow"><div id="tabs" style="display:flex;gap:6px"><button class="chip" data-v="b" aria-pressed="true">บอร์ด</button><button class="chip" data-v="c" aria-pressed="false">ปฏิทิน</button><button class="chip" data-v="p" aria-pressed="false">paper</button></div><span class="stat" id="stat"></span></div>
+<div class="hrow" id="flt"><span class="lab">ดู</span><button class="chip" data-fw="all">ทั้งหมด</button><button class="chip" data-fw="mine">ของฉัน</button><button class="chip" data-fw="other">ของเพื่อน</button><button class="chip" data-fw="none">ยังไม่มีคนทำ</button>
+<span id="fdgrp" style="display:contents"><span class="lab" style="margin-left:8px">ช่วง</span><button class="chip" data-fd="14">14 วันข้างหน้า</button><button class="chip" data-fd="all">ทั้งหมด</button></span></div>
+</header>
 <div class="msg" id="msg"></div>
 <main id="main"></main>
+</div>
+<div class="ov hide" id="ov"><div class="box"><h2>คุณคือใคร?</h2><div class="lab">เลือกครั้งเดียว ระบบจะจำไว้ในเบราว์เซอร์นี้ ใช้แยกว่างานไหนเป็นของใคร และ “ของฉัน”</div>
+<button class="big" data-me="ขัตติยาภรณ์">ขัตติยาภรณ์</button><button class="big" data-me="พิจิตตรา">พิจิตตรา</button></div></div>
+<div class="ov hide" id="md"><div class="box"></div></div>
 <script src="seed.js"></script>
 <script src="script.js"></script>
 </body>
