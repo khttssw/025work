@@ -1,5 +1,5 @@
-:root{--bg:#f6f6f3;--card:#fff;--ink:#1d1d1b;--mute:#6b6b66;--line:#e2e2dc;--acc:#2d5bd1;--c0:#e6e6e0;--c1:#ffe9a8;--c2:#cfe0ff;--c3:#cdeed5;--bad:#c53030;--o1:#3b6bdc;--o2:#d9468f;--o3:#8a5cd6;--o0:#9a9a94}
-@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#22221f;--ink:#ecece8;--mute:#9a9a94;--line:#34342f;--acc:#7da2ff;--c0:#2b2b28;--c1:#5a4a14;--c2:#1f3560;--c3:#1f4a2c;--bad:#ff8a8a;--o1:#7da2ff;--o2:#ff8cc0;--o3:#b99aff;--o0:#7a7a74}}
+:root{--lt:#fde2e2;--lx:#c53030;--ht:#ffe0cc;--hx:#c2410c;--st:#fff0c2;--sx:#8a6100;--wt:#e3f1d6;--wx:#3d7a1f;--ft:#e8f0ff;--fx:#2d5bd1;--k0:#8a8a84;--k1:#e0a800;--k2:#8a5cd6;--k3:#2e9e55;--bg:#f6f6f3;--card:#fff;--ink:#1d1d1b;--mute:#6b6b66;--line:#e2e2dc;--acc:#2d5bd1;--c0:#e6e6e0;--c1:#ffe9a8;--c2:#cfe0ff;--c3:#cdeed5;--bad:#c53030;--o1:#3b6bdc;--o2:#d9468f;--o3:#8a5cd6;--o0:#9a9a94}
+@media (prefers-color-scheme:dark){:root{--lt:#4a1f1f;--lx:#ff9a9a;--ht:#4d2a14;--hx:#ffb27a;--st:#4a3d0f;--sx:#ffd966;--wt:#1f3a1a;--wx:#8fd16a;--ft:#1f2f55;--fx:#9ab8ff;--k0:#8a8a84;--k1:#e0a800;--k2:#b99aff;--k3:#4ec97a;--bg:#161615;--card:#22221f;--ink:#ecece8;--mute:#9a9a94;--line:#34342f;--acc:#7da2ff;--c0:#2b2b28;--c1:#5a4a14;--c2:#1f3560;--c3:#1f4a2c;--bad:#ff8a8a;--o1:#7da2ff;--o2:#ff8cc0;--o3:#b99aff;--o0:#7a7a74}}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Noto Sans Thai",system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -45,3 +45,20 @@ textarea{min-height:56px;resize:vertical}.ck{display:flex!important;align-items:
 .row2{display:flex;gap:8px;justify-content:space-between;margin-top:6px}.del{background:none;border:0;color:var(--mute)}.ok{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 18px}
 .msg{margin:6px 12px;padding:6px 12px;border-radius:8px;background:var(--c1);display:none}.hide{display:none!important}
 @media (max-width:700px){.col{flex:0 0 82vw}.cal td{height:70px}.ev{font-size:10px}}
+
+/* สีตามความเร่งด่วน */
+.card.u-late{background:var(--lt);border-color:var(--lx)}.card.u-hot{background:var(--ht)}.card.u-soon{background:var(--st)}.card.u-week{background:var(--wt)}.card.u-far{background:var(--ft)}
+.card.done{background:var(--card)}
+.due{border-radius:999px;padding:1px 8px;font-weight:600}
+.due.d-late{background:var(--lx);color:#fff}.due.d-hot{background:var(--hx);color:#fff}.due.d-soon{background:var(--st);color:var(--sx);box-shadow:inset 0 0 0 1px var(--sx)}.due.d-week{background:var(--wt);color:var(--wx)}.due.d-far{background:var(--ft);color:var(--fx)}.due.d-none{background:var(--bg);color:var(--mute);font-weight:400}.due.d-ok{color:var(--k3)}
+.card.u-hot .due,.card.u-late .due{animation:pls 1.6s ease-in-out infinite}@keyframes pls{50%{opacity:.7}}
+.cdc{border-width:2px}.cdc.d-late{background:var(--lx);border-color:var(--lx);color:#fff}.cdc.d-late .t,.cdc.d-late .n{color:#fff}
+.cdc.d-hot{background:var(--hx);border-color:var(--hx);color:#fff}.cdc.d-hot .t,.cdc.d-hot .n{color:#fff}
+.cdc.d-soon{background:var(--st);border-color:var(--sx)}.cdc.d-soon .n{color:var(--sx)}.cdc.d-week{background:var(--wt);border-color:var(--wx)}.cdc.d-week .n{color:var(--wx)}.cdc.d-far{background:var(--ft);border-color:var(--fx)}.cdc.d-far .n{color:var(--fx)}
+/* สีหัวคอลัมน์ตามสถานะ */
+.col h2{border-top:4px solid var(--k0);border-radius:10px 10px 0 0}.col.s1 h2{border-top-color:var(--k1)}.col.s2 h2{border-top-color:var(--k2)}.col.s3 h2{border-top-color:var(--k3)}
+.col.s1{background:color-mix(in srgb,var(--k1) 12%,var(--bg))}.col.s2{background:color-mix(in srgb,var(--k2) 12%,var(--bg))}.col.s3{background:color-mix(in srgb,var(--k3) 12%,var(--bg))}.col.s1 h2{background:color-mix(in srgb,var(--k1) 12%,var(--bg))}.col.s2 h2{background:color-mix(in srgb,var(--k2) 12%,var(--bg))}.col.s3 h2{background:color-mix(in srgb,var(--k3) 12%,var(--bg))}
+.col h2 span:last-child{background:var(--card);border-radius:999px;padding:0 8px;font-size:12px}
+/* ปฏิทิน */
+.cal td.hotday{background:var(--lt)}.cal td.warmday{background:var(--st)}
+.mv{background:var(--acc);color:#fff;border-color:var(--acc)}

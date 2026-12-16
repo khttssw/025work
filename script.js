@@ -1,3 +1,29 @@
+// โหมด Supabase: ข้อมูลกลางที่ทุกคนเห็นตรงกัน (เรียลไทม์)
+const SB_URL="https://odgrkbogjzmvpfsodgwd.supabase.co",SB_KEY="sb_publishable_6LbFp7Ne2ESZKtqlX3PkwA_8WxTG6R8";
+function sbDb(){
+  const c=window.supabase.createClient(SB_URL,SB_KEY),cache={tasks:new Map(),papers:new Map()},subs={tasks:[],papers:[]};
+  const emit=col=>subs[col].forEach(f=>f());
+  const snap=col=>({docs:[...cache[col]].map(([id,v])=>({id,data:()=>v}))});
+  const chk=r=>{if(r.error)throw r.error};
+  return{
+    collection:col=>({onSnapshot(ok,err){
+      subs[col].push(()=>ok(snap(col)));
+      c.from(col).select("id,data").then(async r=>{
+        if(r.error){err&&err(r.error);return}
+        r.data.forEach(x=>cache[col].set(x.id,x.data));
+        if(!cache[col].size&&window.SEED&&window.SEED[col]){
+          const ins=Object.entries(window.SEED[col]).map(([id,data])=>({id,data}));
+          await c.from(col).upsert(ins,{onConflict:"id",ignoreDuplicates:true});
+          const r2=await c.from(col).select("id,data");(r2.data||ins).forEach(x=>cache[col].set(x.id,x.data))}
+        emit(col);
+        c.channel("rt-"+col).on("postgres_changes",{event:"*",schema:"public",table:col},p=>{
+          if(p.eventType==="DELETE")cache[col].delete(p.old.id);else cache[col].set(p.new.id,p.new.data);emit(col)}).subscribe()
+      },e=>err&&err(e))}}),
+    doc:path=>{const[col,id]=path.split("/");return{
+      set:o=>{cache[col].set(id,o);emit(col);return c.from(col).upsert({id,data:o}).then(chk)},
+      update:o=>{const nd=Object.assign({},cache[col].get(id),o);cache[col].set(id,nd);emit(col);return c.from(col).upsert({id,data:nd}).then(chk)},
+      delete:()=>{cache[col].delete(id);emit(col);return c.from(col).delete().eq("id",id).then(chk)}}}}}
+
 // โหมดนอก claude.ai: เก็บข้อมูลใน localStorage ของเบราว์เซอร์นี้ (ไม่ซิงค์ระหว่างเครื่อง/คน)
 function localDb(){
   const KEY="rm-tracker-v1";let data;
@@ -34,6 +60,7 @@ function upd(col,id,o){if(!db)return;db.doc(col+"/"+id).update(o).catch(()=>msg(
 function setStatus(id,v,ns){const o={status:ns};
   if(ns===ST[2]&&(!v.reviewer||v.reviewer==="—")){if(v.owner===KH)o.reviewer=PH;else if(v.owner===PH)o.reviewer=KH}
   upd("tasks",id,o)}
+function lvl(v){if(v.status===ST[3])return"ok";if(!v.due)return"none";const n=diff(v.due);return n<0?"late":n<=1?"hot":n<=3?"soon":n<=7?"week":"far"}
 function cdText(v){if(!v.due)return{t:"ไม่มีกำหนด",late:false};const n=diff(v.due),s=short(v.due);
   return n<0?{t:s+" · เลย "+(-n)+" วัน",late:true}:n===0?{t:s+" · วันนี้",late:false}:{t:s+" · อีก "+n+" วัน",late:false}}
 function whoOk(v){const o=v.owner||"—",me=getMe();
@@ -43,17 +70,17 @@ function ownerPill(id,v){const o=v.owner||"—",me=getMe();
   const p=el("button","pill "+oc(o),o==="—"?"+ รับงาน":o);
   p.title=o==="—"?"แตะเพื่อรับงานนี้เป็นของฉัน":"แตะเพื่อเปลี่ยนคนทำ";
   p.onclick=()=>{if(o==="—"&&me)upd("tasks",id,{owner:me});else upd("tasks",id,{owner:OW[(Math.max(0,OW.indexOf(o))+1)%4]})};return p}
-function card(id,v){const st=Math.max(0,ST.indexOf(v.status)),c=el("div","card "+oc(v.owner)+(st===3?" done":""));
+function card(id,v){const st=Math.max(0,ST.indexOf(v.status)),c=el("div","card "+oc(v.owner)+" u-"+lvl(v)+(st===3?" done":""));
   c.draggable=true;c.ondragstart=e=>{e.dataTransfer.setData("text/plain",id);e.dataTransfer.effectAllowed="move"};
   const t=el("div","ttl",v.title||"(ไม่มีชื่อ)");t.onclick=()=>openTask(id);c.appendChild(t);
   const m=el("div","meta");
-  if(st===3){m.appendChild(el("span",null,"✓ เสร็จแล้ว"))}else{const r=cdText(v);m.appendChild(el("span",r.late?"late":null,r.t))}
+  if(st===3){m.appendChild(el("span",null,"✓ เสร็จแล้ว"))}else{const r=cdText(v);m.appendChild(el("span","due d-"+lvl(v),r.t))}
   m.appendChild(ownerPill(id,v));
   const mv=el("button","mv",st<3?"→ "+ST[st+1]:"↺");mv.title=st<3?"ย้ายไปคอลัมน์ถัดไป":"เริ่มใหม่";mv.onclick=()=>setStatus(id,v,ST[(st+1)%4]);
   m.appendChild(mv);c.appendChild(m);return c}
 function renderCd(){const box=$("cd");box.textContent="";
   const items=[...T.entries()].filter(([,v])=>v.group==="ส่งงานรายสัปดาห์"&&v.status!==ST[3]&&v.due).sort((a,b)=>a[1].due.localeCompare(b[1].due)).slice(0,5);
-  items.forEach(([id,v])=>{const n=diff(v.due),b=el("button","cdc"+(n<0?" bad":n<=3?" warn":""));
+  items.forEach(([id,v])=>{const n=diff(v.due),b=el("button","cdc d-"+lvl(v));
     b.appendChild(el("div","n",n<0?"เลย "+(-n)+" วัน":n===0?"วันนี้":"อีก "+n+" วัน"));
     b.appendChild(el("div","t",v.title));b.appendChild(el("div","t",short(v.due)));b.onclick=()=>openTask(id);box.appendChild(b)});
   box.classList.toggle("hide",!items.length)}
@@ -61,7 +88,7 @@ function renderBoard(m){const all=[...T.entries()].filter(([,v])=>whoOk(v)),vis=
   const srt=(a,b)=>(a[1].due||"9999").localeCompare(b[1].due||"9999")||String(a[1].title).localeCompare(String(b[1].title));
   const board=el("div","board");
   ST.forEach((name,si)=>{const items=vis.filter(([,v])=>Math.max(0,ST.indexOf(v.status))===si).sort(srt);
-    const col=el("div","col"),h=el("h2");h.append(el("span",null,name),el("span",null,String(items.length)));col.appendChild(h);
+    const col=el("div","col s"+si),h=el("h2");h.append(el("span",null,name),el("span",null,String(items.length)));col.appendChild(h);
     col.ondragover=e=>{e.preventDefault();col.classList.add("over")};col.ondragleave=()=>col.classList.remove("over");
     col.ondrop=e=>{e.preventDefault();col.classList.remove("over");const id=e.dataTransfer.getData("text/plain");if(id&&T.has(id)&&T.get(id).status!==name)setStatus(id,T.get(id),name)};
     items.forEach(([id,v])=>col.appendChild(card(id,v)));board.appendChild(col)});
@@ -76,7 +103,7 @@ function renderCal(m){const pad=el("div","pad"),y=cal.getFullYear(),mo=cal.getMo
   for(let i=0;i<cells;i++){if(i%7===0){tr=el("tr");tb.appendChild(tr)}
     const d=new Date(y,mo,1-off+i),ds=iso(d),td2=el("td",(d.getMonth()!==mo?"out ":"")+(ds===ts?"today ":"")+(ds===selDay?"sel":""));
     const dn=el("span","dn",String(d.getDate()));td2.appendChild(dn);td2.onclick=e=>{if(e.target.closest(".ev"))return;selDay=ds;render()};
-    const ev=byDay[ds]||[];ev.slice(0,3).forEach(([id,v])=>{const b=el("button","ev "+oc(v.owner)+(v.status===ST[3]?" dn2":""),v.title);b.title=v.title;b.onclick=()=>openTask(id);td2.appendChild(b)});
+    const ev=byDay[ds]||[];if(ev.some(e=>["late","hot"].includes(lvl(e[1]))))td2.classList.add("hotday");else if(ev.some(e=>["soon","week"].includes(lvl(e[1]))))td2.classList.add("warmday");ev.slice(0,3).forEach(([id,v])=>{const b=el("button","ev "+oc(v.owner)+(v.status===ST[3]?" dn2":""),v.title);b.title=v.title;b.onclick=()=>openTask(id);td2.appendChild(b)});
     if(ev.length>3){const mb=el("button","more","+"+(ev.length-3)+" งาน");mb.onclick=()=>{selDay=ds;render()};td2.appendChild(mb)}
     tr.appendChild(td2)}
   pad.appendChild(tb);
@@ -134,5 +161,6 @@ function watch(col,map){const timer=setTimeout(()=>msg("โหลดช้า �
   db.collection(col).onSnapshot(s=>{clearTimeout(timer);msg("");map.clear();s.docs.forEach(d=>map.set(d.id,d.data()));render()},()=>{clearTimeout(timer);msg("อ่านข้อมูลไม่ได้ ต้องเปิดผ่าน claude.ai และมีสิทธิ์แก้ไข")})}
 render();
 (async()=>{try{db=await claude.use("db")}catch(e){db=null}
+  if(!db&&window.supabase){try{db=sbDb()}catch(e){db=null}}
   if(!db){db=localDb();local=true;$("mode").classList.remove("hide")}
   watch("tasks",T);watch("papers",P)})();
